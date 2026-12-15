@@ -311,3 +311,11 @@
   padding: 7px 10px;
   min-width: 36px;
 }
+.kimGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:5px;margin:16px 0}
+.kimGrid a{display:grid;place-items:center;min-height:42px;border:1px solid #ffffff30;border-radius:9px;color:#d8e6fa}
+.kimGrid a.won{color:#94ead7;background:#14413e;text-decoration:underline;text-underline-offset:5px}
+.kimGrid a[aria-current]{outline:2px solid #add6ff;outline-offset:-2px}
+.kimCard{min-width:0;overflow-wrap:anywhere;line-height:1.6}
+.kimCard textarea{display:block;width:100%;margin:16px 0;border:1px solid #ffffff40;border-radius:10px;color:inherit;background:#071323ac;font:inherit;padding:12px}
+.kimCard .ink{display:block;overflow-x:auto;max-width:100%}
+.kimCard details{padding:12px 0;border-top:1px solid #ffffff24}

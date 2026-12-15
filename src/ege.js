@@ -165,7 +165,7 @@ function egePage(math, id) {
   if (!tasks[id - 1]) {
     $("page").innerHTML =
       `<a href="#${math ? "math" : "home"}">← Курс</a><h1>${math ? "Профильная математика" : "Физика"} · ЕГЭ</h1>
-  <p>${groups.slice(0, tasks.length).flatMap((g) => g[1]).length} подборок «Решу ЕГЭ» открываются на сайте источника. В Orbit по каждой теме есть 10 вариантов авторской разминки с проверкой.</p>
+  ${kimLink(math)}<p>${groups.slice(0, tasks.length).flatMap((g) => g[1]).length} подборок «Решу ЕГЭ» открываются на сайте источника. В Orbit по каждой теме есть 10 вариантов авторской разминки с проверкой.</p>
   ${math ? paramLink() : ""}<div class=row><a href="#${math ? "ege" : "mege"}">ЕГЭ · ${math ? "Физика" : "Математика"} →</a></div>
   <h2>По номерам</h2><input type=search placeholder="Номер или тема" aria-label="Номер или тема" id=eSearch><div id=eRows></div>
   <h2>ФИПИ</h2><a class=external10 href="${zip}">Открытый вариант 2026 · ZIP ↓</a><a class=external10 href="https://ege.fipi.ru/bank/" target=_blank rel=noopener>Открытый банк заданий ↗</a><a class=external10 href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target=_blank rel=noopener>Демоверсии и критерии ↗</a>
@@ -207,7 +207,7 @@ function egePage(math, id) {
   const [problem, hint, work, answer] = tasks[id - 1](n);
   $("page").innerHTML =
     `<a href="#${path}">← ЕГЭ · ${math ? "Профиль" : "Физика"}　/　№ ${id}</a><h1>${title}</h1>${math && id === 18 ? paramLink() : ""}
- <article><small>Разминка Orbit · ${n - 2} / 10</small><p>${problem}</p><form id=eForm class=row><input required class=ans placeholder="Число или дробь" aria-label="Ответ"><button class=go>Проверить</button></form><p id=eResult role=status>${entry.won[n] ? "Решено" : ""}</p>
+ ${kimLink(math, id)}<article><small>Разминка Orbit · ${n - 2} / 10</small><p>${problem}</p><form id=eForm class=row><input required class=ans placeholder="Число или дробь" aria-label="Ответ"><button class=go>Проверить</button></form><p id=eResult role=status>${entry.won[n] ? "Решено" : ""}</p>
  <details><summary>Подсказка</summary><p>${hint}</p></details><details><summary>Показать ход решения</summary><p>${work}</p></details><details><summary>Показать ответ</summary>${ink(numericTex(fmt(answer)))}</details>
  <button id=eNext>Сменить числа</button></article><h2>Решу ЕГЭ</h2><p>Задания и разборы у источника</p>${links(items)}`;
   $("eNext").onclick = () => {
@@ -229,4 +229,88 @@ function egePage(math, id) {
       ? "Верно · " + fmt(answer)
       : "Проверь вычисления. Допуск 0,5%.";
   };
+}
+
+function kimLink(math, id) {
+  const route = math ? "mkim" : "pkim",
+    bank = math ? kimMath : kimPhysics,
+    done = S[route] || {};
+  return `<a class="graphLink" href="#${route}/${id || bank.findIndex((_, i) => !done[i + 1]) + 1 || 1}"><strong>Вариант 2026 · ${id ? "№ " + id : "Решать в Orbit"}</strong><span>${Object.keys(done).length} / ${bank.length} →</span></a>`;
+}
+function kimPage(math, id) {
+  const route = math ? "mkim" : "pkim",
+    back = math ? "mege" : "ege",
+    bank = math ? kimMath : kimPhysics,
+    done = (S[route] ??= {});
+  if (!bank[id - 1]) id = 1;
+  const [q, h, w, a] = bank[id - 1],
+    numeric = Number.isFinite(+a);
+  const render = (s) =>
+    s
+      .split("$")
+      .map((v, i) => (i % 2 ? ink(v) : v))
+      .join("");
+  const exact = math || id <= 20;
+  const answer = numeric ? fmt(+a) : render(a);
+  $("page").innerHTML =
+    `<a href="#${back}">← ЕГЭ · ${math ? "Профильная математика" : "Физика"}</a>
+<h2>Вариант 2026 · <span id=kCount></span></h2>
+<div class="kimGrid">${bank.map((_, i) => `<a href="#${route}/${i + 1}" ${i + 1 === id ? 'aria-current="step"' : ""}>${i + 1}</a>`).join("")}</div>
+<article class=kimCard><small>№ ${id} · ${!math && id === 22 ? "Аналог Orbit" : "По материалам ФИПИ · адаптация"}</small>
+<p>${render(q)}</p>${math ? "" : "<small>Если нужно, используй g = 10 м/с².</small>"}
+<textarea id=kNote rows=3 placeholder="Черновик" aria-label="Черновик"></textarea>
+${numeric ? `<form class=row id=kForm><input class=ans required placeholder="Ответ" aria-label="Ответ"><button class=go>Проверить</button></form>` : "<p>Сверь запись с разбором и отметь результат самостоятельно.</p>"}
+<p id=kStatus role=status></p>
+<details><summary>Подсказка</summary><p>${render(h)}</p></details>
+<details><summary>Ход решения</summary><p>${render(w)}</p></details>
+<details><summary>Ответ</summary><p>${answer}</p></details>
+<button id=kMark></button></article>
+<div class=row>${id > 1 ? `<a href="#${route}/${id - 1}">← Назад</a>` : ""}<a class=push href="${id === bank.length ? "#" + back : "#" + route + "/" + (id + 1)}">${id === bank.length ? "К разделам" : "Дальше"} →</a></div>
+<p><a href="#${back}/${id}">Ещё по теме № ${id}</a></p><small>Условия сокращены, данные рисунков переданы словами. Решения Orbit. <a href="https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege/otkrytyye-varianty-kim-ege" target=_blank rel=noopener>ФИПИ ↗</a></small>`;
+  const notes = (S.kimNotes ??= {}),
+    key = route + id;
+  $("kNote").value = notes[key] || "";
+  $("kNote").oninput = (e) => {
+    notes[key] = e.target.value;
+    save();
+  };
+  function refresh() {
+    $("kCount").textContent = Object.keys(done).length + " / " + bank.length;
+    $("kMark").textContent = done[id]
+      ? "Решено · снять отметку"
+      : "Отметить как решённое";
+    document.querySelectorAll(".kimGrid a").forEach((el, i) => {
+      el.classList.toggle("won", !!done[i + 1]);
+      el.setAttribute(
+        "aria-label",
+        "№ " + (i + 1) + (done[i + 1] ? " решено" : ""),
+      );
+    });
+  }
+  refresh();
+  $("kMark").onclick = () => {
+    if (done[id]) delete done[id];
+    else done[id] = true;
+    save();
+    refresh();
+    $("kStatus").textContent = "";
+  };
+  if (numeric)
+    $("kForm").onsubmit = (e) => {
+      e.preventDefault();
+      const v = readAnswer(e.target.querySelector("input").value);
+      const ok =
+        Number.isFinite(v) &&
+        Math.abs(v - Number(a)) <= (exact ? 1e-9 : Math.abs(+a) * 0.005);
+      $("kStatus").textContent = ok
+        ? "Верно"
+        : exact
+          ? "Пока не сходится. Попробуй ещё раз."
+          : "Проверь единицы и вычисления. Допуск 0,5%.";
+      if (ok) {
+        done[id] = true;
+        save();
+        refresh();
+      }
+    };
 }

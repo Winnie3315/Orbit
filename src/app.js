@@ -140,6 +140,7 @@ function navigate() {
     "graphs",
     "params",
     "mege",
+    "mkim",
     "mbook",
     "msheet",
     "mread",
@@ -157,6 +158,7 @@ function navigate() {
   );
   functionSky();
   if (type === "params") params(id);
+  else if(type==="mkim" || type==="pkim") kimPage(type==="mkim",id);
   else if (type === "mege" || type === "ege") egePage(type === "mege", id);
   else if (type === "graphs") graphPage(id);
   else if (isMath) mathView(type, suffix);
