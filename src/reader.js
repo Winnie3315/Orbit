@@ -8,7 +8,7 @@ function reader(pack, initial) {
  <div class=controls><button id=prev aria-label="Назад">‹</button><select id=folio aria-label="Страница"></select><button id=next aria-label="Вперёд">›</button><button id=minus aria-label="Уменьшить">−</button><button id=plus aria-label="Увеличить">+</button></div>
  <div class="readModes"><button id=reflow>Текст</button><button id=sheetMode>PDF</button><small id=ocrState role=status></small></div>
  <div id=loading role=status></div><div id=paperView tabindex=0></div>
- <div class=row><button id=advance>Дальше</button><a id=original target=_blank rel=noopener>Оригинал PDF</a></div>
+ <section id=guide></section><div class=row><button id=advance>Дальше</button><a id=original target=_blank rel=noopener>Оригинал PDF</a></div>
  <label>Заметки<textarea id=scratch rows=4></textarea></label>
  <div class=row><label><input id=complete type=checkbox> Завершено</label><label><input id=again type=checkbox> Повторить</label></div>`;
   $("backList").onclick = () => jump(pack.back || "papers");
@@ -57,6 +57,31 @@ function reader(pack, initial) {
     $("plus").disabled = zoom >= 3;
     $("folio").value = num;
     $("original").href = pack[kind].url + "#page=" + num;
+    const g = kind === "qp" ? pageGuide(pack, num) : null;
+    guide(
+      pack,
+      g,
+      async () => {
+        const pdf = await import(pdfBase + "pdf.min.mjs");
+        if (ticket !== serial) throw Error("stale");
+        pdf.GlobalWorkerOptions.workerSrc = pdfBase + "pdf.worker.min.mjs";
+        return (jobs.ms ??= pdf.getDocument({
+          url: pack.ms.url,
+          isEvalSupported: false,
+        })).promise;
+      },
+      (n) => {
+        history.markPage = n;
+        choose("ms");
+        $("ms").scrollIntoView();
+      },
+    );
+    if (flow && g?.example) {
+      $("loading").textContent = "";
+      box.innerHTML = identityExample();
+      box.firstChild.style.fontSize = 16 + 4 * (zoom - 1) + "px";
+      return;
+    }
     try {
       const pdf = await import(pdfBase + "pdf.min.mjs");
       if (ticket !== serial) return;

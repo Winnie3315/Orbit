@@ -200,20 +200,30 @@ async function start() {
     if (!r.ok) throw Error(name);
     return r.json();
   };
-  const [course, lessons, formulas, base, kinematics, archive, mathArchive] =
-    await Promise.all(
-      [
-        "course",
-        "lessons",
-        "formulas",
-        "problems",
-        "kinematics",
-        "papers",
-        "maths",
-      ].map(load),
-    );
+  const [
+    course,
+    lessons,
+    formulas,
+    base,
+    kinematics,
+    archive,
+    mathArchive,
+    marks,
+  ] = await Promise.all(
+    [
+      "course",
+      "lessons",
+      "formulas",
+      "problems",
+      "kinematics",
+      "papers",
+      "maths",
+      "marks",
+    ].map(load),
+  );
   papers = archive;
   mathPapers = mathArchive;
+  markIndex = marks;
   C = course.map((c) => c.name);
   oral = course.map((c) => c.review);
   D = lessons.map((l) => [l.name, l.text, l.input, l.output, l.equation]);

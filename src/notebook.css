@@ -196,3 +196,62 @@
     right: 5px;
   }
 }
+#guide:not(:empty) {
+  margin: 18px 0 26px;
+  padding: 15px;
+  border: 1px solid var(--edge);
+  background: #091826ed;
+  border-radius: 13px;
+}
+#guide label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#guide details {
+  border-top: 1px solid var(--edge);
+  margin: 10px 0;
+  padding: 10px 0 2px;
+}
+#guide summary {
+  font-size: 16px;
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 600;
+}
+#guide button {
+  margin-top: 10px;
+}
+#guide .ink {
+  margin: 10px 0;
+}
+.schemePane {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  margin: 6px auto;
+  border-radius: 6px;
+  background: white;
+}
+.schemePane canvas {
+  display: block;
+  margin: auto;
+  cursor: zoom-in;
+}
+.schemePane canvas.expanded {
+  width: auto !important;
+  max-width: none;
+  cursor: zoom-out;
+}
+.example9 {
+  background: #081d24;
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid var(--edge);
+}
+.example9 hr {
+  border: 0;
+  border-top: 1px solid var(--edge);
+  margin: 20px 0;
+}

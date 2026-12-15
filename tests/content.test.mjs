@@ -126,3 +126,25 @@ test("Formula banks and all generated calculations render with local KaTeX", asy
         katex.renderToString(numericTex(part.calculation));
     }
 });
+
+test("Exam help points to valid mark scheme pages and numbered rows", () => {
+  const m = data("marks");
+  for (const [id, p] of Object.entries(data("maths"))) {
+    assert.equal(m[id].y.length, p.items.length);
+    p.items.forEach(([, q, mark], i) => {
+      assert.ok(m[id].y[i] > 0 && m[id].y[i] < 545);
+      if (i && mark === p.items[i - 1][2])
+        assert.ok(m[id].y[i] > m[id].y[i - 1]);
+    });
+  }
+  for (const pack of data("papers")) {
+    const rows = m[pack.key];
+    assert.ok(Object.keys(rows).length);
+    Object.values(rows).forEach(([page, y, x, right], i) => {
+      assert.ok(
+        rows[i + 1] && page >= 1 && page <= pack.ms.pages && y > 0 && y < 1000,
+      );
+      if (pack.key.endsWith("m")) assert.ok(right > x && right < 1000);
+    });
+  }
+});

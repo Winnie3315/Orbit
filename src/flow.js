@@ -59,7 +59,31 @@ const paperFlow = (() => {
       bands[1].start > h * 0.04
     )
       bands.shift();
-    return bands;
+    return bands.filter(({ start, end, l, r }) => {
+      if (
+        (end < h * 0.072 || start > h * 0.935) &&
+        l > w * 0.45 &&
+        r < w * 0.55 &&
+        r - l < w * 0.06
+      )
+        return false;
+      if (end - start > h * 0.0045 || r - l < w * 0.27) return true;
+      let runs = 0,
+        on = false,
+        ink = 0;
+      for (let x = l; x <= r; x++) {
+        let dark = false;
+        for (let y = start; y <= end; y++)
+          if (data[4 * (y * w + x)] < 188) {
+            dark = true;
+            break;
+          }
+        if (dark && !on) runs++;
+        if (dark) ink++;
+        on = dark;
+      }
+      return !(runs > 24 && ink / (r - l) < 0.7);
+    });
   }
   function fragment(canvas, bands) {
     const x = Math.max(0, Math.min(...bands.map((b) => b.l)) - 7),
@@ -149,7 +173,10 @@ const paperFlow = (() => {
   async function render(canvas, box, zoom, current, show, key) {
     const bands = scan(canvas);
     if (!bands.length) {
-      box.replaceChildren(canvas);
+      box.textContent = M(
+        "На странице нет условия. Перейди дальше.",
+        "No question on this page. Continue to the next page.",
+      );
       return;
     }
     box.replaceChildren(build(canvas, bands, [], zoom));
