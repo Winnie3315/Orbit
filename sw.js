@@ -1,13 +1,62 @@
-const cacheName='orbita-1', home=new URL('./',self.registration.scope).href;
-self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll([home,'./manifest.webmanifest'])).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-self.addEventListener('fetch',e=>{
- const req=e.request, u=new URL(req.url);
- if(req.method!=='GET'||![home,home+'index.html',home+'manifest.webmanifest'].includes(u.origin+u.pathname))return;
- const key=u.pathname.endsWith('webmanifest')?home+'manifest.webmanifest':home;
- e.respondWith((async()=>{
- const c=await caches.open(cacheName);
- try{const r=await fetch(req,{cache:'no-cache'});if(r.ok){await c.put(key,r.clone()).catch(()=>{});return r}return await c.match(key)||r}
- catch{return await c.match(key)||Response.error()}
- })())
+const version = "orbita-3.0";
+const files = [
+  "./",
+  "manifest.webmanifest",
+  "src/style.css",
+  "src/type.css",
+  ...["app", "sky", "labs", "lesson", "practice", "catalog", "models"].map(
+    (f) => "src/" + f + ".js",
+  ),
+  ...["kinematics", "problems", "formulas", "course", "lessons"].map(
+    (f) => "data/" + f + ".json",
+  ),
+];
+const home = self.registration.scope;
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(version);
+      await cache.addAll(
+        files.map(
+          (path) => new Request(new URL(path, home), { cache: "reload" }),
+        ),
+      );
+      await self.skipWaiting();
+    })(),
+  ),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      for (const key of await caches.keys())
+        if (key.startsWith("orbita-") && key !== version)
+          await caches.delete(key);
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET" || !request.url.startsWith(home)) return;
+  const key = request.mode === "navigate" ? home : request;
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(version);
+      try {
+        const fresh = await fetch(request);
+        if (
+          fresh.ok &&
+          files.some(
+            (file) =>
+              new URL(file, home).href ===
+              (typeof key === "string" ? key : key.url),
+          )
+        )
+          await cache.put(key, fresh.clone()).catch(() => {});
+        return fresh.ok ? fresh : (await cache.match(key)) || fresh;
+      } catch {
+        return (await cache.match(key)) || Response.error();
+      }
+    })(),
+  );
 });
