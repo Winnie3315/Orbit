@@ -11,6 +11,8 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="src/type.css" />
     <link rel="stylesheet" href="src/style.css" />
+    <script defer src="src/reader.js"></script>
+    <script defer src="src/menu.js"></script>
     <script defer src="src/planet.js"></script>
     <script defer src="src/sky.js"></script>
     <script defer src="src/models.js"></script>
@@ -54,9 +56,44 @@
         <a href="#home">Курс</a><a href="#book">Задачник</a
         ><a href="#sheet">Формулы</a><a href="#progress">Прогресс</a>
       </nav>
-      <button id="install" hidden>Установить</button>
+
       <a id="meter" href="#progress"></a>
+      <button id="menuOpen" aria-label="Меню" aria-haspopup="dialog">
+        <svg
+          width="24"
+          height="20"
+          viewBox="0 0 24 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="M1 3h22M1 10h22M1 17h22" />
+        </svg>
+      </button>
     </header>
+    <dialog id="drawer" aria-label="Меню">
+      <div class="row">
+        <strong>ОРБИТА</strong
+        ><button id="dismiss" class="push" aria-label="Закрыть">×</button>
+      </div>
+      <a href="#home">Курс</a><a href="#book">Задачник</a
+      ><a href="#series">Серии задач</a><a href="#papers">Архив Cambridge</a
+      ><a href="#sheet">Формулы</a><a href="#progress">Прогресс</a>
+      <label
+        >Язык интерфейса<select id="language">
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+        </select></label
+      >
+      <label
+        >Анимация<select id="motion">
+          <option value="auto">Как в системе</option>
+          <option value="on">Включена</option>
+          <option value="off">Выключена</option>
+        </select></label
+      >
+      <button id="install" hidden>Установить</button>
+    </dialog>
     <div id="notice" role="status"></div>
     <main id="page"><p class="loading">Открываем курс…</p></main>
   </body>

@@ -36,10 +36,10 @@ function practiceMode(type, k) {
 function originals() {
   $("page").innerHTML =
     `<small>CAMBRIDGE INTERNATIONAL　/　9702</small><h1>Архив задач</h1>${modes("papers", currentChapter)}
- <p>Задания прошлых лет на английском. Открой подборку, реши на бумаге и сверь ход решения со схемой оценивания.</p>
+ <p>Задания прошлых лет на английском. Переключайся между заданием и схемой оценивания. Страницы сохраняются отдельно.</p>
  <div class="row tools">${chapterSelect(currentChapter)}<select aria-label="Вид работы" id="paperType"><option value="">Все форматы</option><option value="mc">Тесты</option><option value="written">Развёрнутый ответ</option><option value="retry">Повторить</option></select></div>
  <div id="archive"></div>
- <p>PDF открываются на сайте Physics & Maths Tutor. Потребуется интернет.</p>
+ <p>Задания и схемы оценивания загружаются с Physics & Maths Tutor. Нужен интернет.</p>
  ${external("https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-physics-9702/past-papers/", "Полные варианты на сайте Cambridge")}`;
   function list() {
     currentChapter = +$("chapterFilter").value;
@@ -72,8 +72,8 @@ function originals() {
               return (
                 title +
                 `<section class="bundle"><small>${id}　/　${p.key.endsWith("m") ? "Тест" : "Развёрнутый ответ"}　/　${p.qp.pages} стр.</small>
- <h3>${lesson[0].split(" · ")[0].split(" ").slice(1).join(" ")}</h3>
- <div class="row">${external(p.qp.url, "Задания PDF")}${external(p.ms.url, "Оценивание PDF")}</div>
+ <h3 data-paper="${p.key}">${lesson[0].split(" · ")[0].split(" ").slice(1).join(" ")}</h3>
+ <div class="row"><button class=go onclick="jump('reader/${p.key}/qp')">Задания</button><button onclick="jump('reader/${p.key}/ms')">Оценивание</button></div>
  <details><summary>Мой результат</summary>
  <label>Остановился на странице <input class="ans" type=number data-field=page data-key="${p.key}" min=1 max=${p.qp.pages} value="${Number(history.page) || ""}"></label>
  <label>Номера для разбора <input data-key="${p.key}" data-field=notes placeholder="Например, 3b и 7"></label>

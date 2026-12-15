@@ -123,7 +123,31 @@ void main(){
     visible = false,
     timer,
     last = 0;
-  const slow = matchMedia("(prefers-reduced-motion: reduce)");
+  let depth = 0;
+  function orbitScroll() {
+    depth = motionEnabled()
+      ? Math.min(1, Math.max(0, scrollY / Math.max(220, canvas.offsetHeight)))
+      : 0;
+    canvas.style.transform = `translateY(${depth * 28}%) scale(${1 + depth * 0.48})`;
+    canvas.style.opacity = 1 - depth ** 2;
+    canvas.style.pointerEvents = depth > 0.8 ? "none" : "";
+    draw();
+  }
+  let queued = false;
+  addEventListener(
+    "scroll",
+    () => {
+      if (!queued && document.body.classList.contains("home")) {
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          orbitScroll();
+        });
+      }
+    },
+    { passive: true },
+  );
+  window.orbitScroll = orbitScroll;
   function draw() {
     clearTimeout(timer);
     if (!visible || document.hidden || !canvas.offsetWidth) return;
@@ -136,12 +160,17 @@ void main(){
       gl.viewport(0, 0, w, h);
     }
     const now = performance.now();
-    if (!slow.matches && !drag) angle += Math.min(100, now - last) * 0.00015;
+    if (motionEnabled() && !drag) angle += Math.min(100, now - last) * 0.00015;
     last = now;
     gl.uniform2f(resolution, w, h);
-    gl.uniform3f(view, angle, tilt, pitch);
+    gl.uniform3f(
+      view,
+      angle + depth * 1.9,
+      tilt - depth * 0.54,
+      pitch + depth * 0.22,
+    );
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!slow.matches && !drag) timer = setTimeout(draw, 50);
+    if (motionEnabled() && !drag) timer = setTimeout(draw, 32);
   }
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);

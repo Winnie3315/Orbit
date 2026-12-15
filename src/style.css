@@ -804,3 +804,127 @@ h1,
     padding: 8px 10px;
   }
 }
+body {
+  overflow-x: clip;
+}
+#menuOpen,
+#dismiss {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  font-size: 26px;
+}
+#drawer {
+  margin: 0 0 0 auto;
+  width: min(350px, 94vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  background: #091322;
+  color: var(--ink);
+  padding: 22px 24px;
+  border: 0;
+  border-left: 1px solid var(--edge);
+}
+#drawer::backdrop {
+  background: #010512aa;
+  backdrop-filter: blur(5px);
+}
+#drawer a {
+  display: block;
+  padding: 13px 0;
+  color: var(--ink);
+  border-bottom: 1px solid var(--edge);
+}
+#drawer label {
+  display: grid;
+  gap: 6px;
+  margin: 20px 0;
+  color: var(--muted);
+}
+#drawer select,
+#scratch {
+  width: 100%;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.controls {
+  display: flex;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+  padding: 9px 0;
+  background: #040811;
+  z-index: 3;
+}
+.controls button {
+  font-size: 21px;
+  padding: 4px;
+  min-width: 40px;
+}
+.controls select {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.controls button:disabled {
+  opacity: 0.35;
+}
+#paperView {
+  overflow: auto;
+  min-height: 100px;
+  margin-bottom: 16px;
+}
+#paperView canvas {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+#scratch {
+  display: block;
+  margin: 9px 0;
+}
+#loading:not(:empty) {
+  padding: 28px 0;
+}
+.space .home #planet {
+  view-transition-name: globe;
+  transform-origin: 55% 60%;
+}
+::view-transition-old(globe) {
+  animation: escape 0.55s ease-in forwards;
+}
+@keyframes escape {
+  to {
+    transform: perspective(700px) translateZ(350px) rotate(-26deg);
+    opacity: 0;
+  }
+}
+html:not(.still) #drawer[open] {
+  animation: dock 0.28s ease-out;
+}
+@keyframes dock {
+  from {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 900px) {
+  header {
+    height: 68px;
+    padding: 0;
+    gap: 8px;
+  }
+  header nav {
+    display: none;
+  }
+  #meter {
+    margin-left: auto;
+  }
+  .space .home #planet {
+    top: 66px;
+  }
+}

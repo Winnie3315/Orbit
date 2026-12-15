@@ -1,4 +1,4 @@
-const version = "orbita-4.0";
+const version = "orbita-5.0";
 const files = [
   "./",
   "manifest.webmanifest",
@@ -6,6 +6,8 @@ const files = [
   "data/series.js",
   "data/papers.json",
   "src/planet.js",
+  "src/menu.js",
+  "src/reader.js",
   "src/exams.js",
   "src/type.css",
   ...["app", "sky", "labs", "lesson", "practice", "catalog", "models"].map(

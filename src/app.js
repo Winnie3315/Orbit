@@ -111,6 +111,8 @@ function byTopic(type, k) {
 let previous = "",
   positions = {};
 function navigate() {
+  closeReader?.();
+  const from = previous;
   let [type, suffix] = location.hash.slice(1).split("/"),
     id = Number(suffix);
   if (["sheet", "book", "home", "series", "papers"].includes(previous))
@@ -124,6 +126,7 @@ function navigate() {
       series: "book",
       case: "book",
       papers: "book",
+      reader: "book",
       learn: "home",
     }[type] ||
     type ||
@@ -137,11 +140,38 @@ function navigate() {
   else if (type === "problem" && Q[id]) question(Q[id]);
   else if (type === "series") series();
   else if (type === "case" && cases[id]) caseView(id);
+  else if (type === "reader" && papers.some((p) => p.key === suffix))
+    reader(
+      papers.find((p) => p.key === suffix),
+      location.hash.endsWith("/ms") ? "ms" : "qp",
+    );
   else if (type === "papers") originals();
   else if (type === "progress") progress();
   else if (type === "learn") show(D[id] ? id : S.i);
   else home();
   scrollTo(0, positions[previous] || 0);
+  if (previous === "home") window.orbitScroll?.();
+  if (from && motionEnabled()) {
+    $("page").animate(
+      [
+        {
+          opacity: 0,
+          transform:
+            "perspective(850px) translateZ(-65px) translateY(18px) rotateX(3deg)",
+        },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 430, easing: "cubic-bezier(.18,.72,.26,1)" },
+    );
+    if (previous === "home")
+      $("planet").animate(
+        [
+          { opacity: 0, scale: "1.45", rotate: "-16deg" },
+          { opacity: 1, scale: "1", rotate: "0deg" },
+        ],
+        { duration: 770, easing: "ease-out" },
+      );
+  }
 }
 async function start() {
   const load = async (name) => {
@@ -182,7 +212,17 @@ async function start() {
   } catch {}
   if (!D[S.i]) S.i = 5;
   save();
-  window.onhashchange = navigate;
+  initLanguage();
+  window.onhashchange = () => {
+    if (
+      motionEnabled() &&
+      document.startViewTransition &&
+      previous === "home" &&
+      scrollY < 300
+    )
+      document.startViewTransition(navigate);
+    else navigate();
+  };
   navigate();
   if ("serviceWorker" in navigator)
     navigator.serviceWorker.register("./sw.js").catch(() => {
