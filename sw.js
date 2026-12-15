@@ -1,8 +1,12 @@
-const version = "orbita-3.0";
+const version = "orbita-4.0";
 const files = [
   "./",
   "manifest.webmanifest",
   "src/style.css",
+  "data/series.js",
+  "data/papers.json",
+  "src/planet.js",
+  "src/exams.js",
   "src/type.css",
   ...["app", "sky", "labs", "lesson", "practice", "catalog", "models"].map(
     (f) => "src/" + f + ".js",

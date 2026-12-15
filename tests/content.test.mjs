@@ -38,3 +38,26 @@ test("Independent checks of selected kinematics answers", () => {
     assert.ok(Math.abs(kin.find((p) => p.id === key).answer - value) < 1e-6);
   }
 });
+
+test('All practice variants produce four finite answers', async () => {
+  const vm = await import('node:vm')
+  const fs = await import('node:fs')
+  const source = fs.readFileSync(new URL('../data/series.js',import.meta.url),'utf8')
+  const series = vm.runInNewContext(source+';cases',{fmt:String})
+  assert.equal(series.length,78)
+  for (const item of series) for(let n=1;n<=9;n++){
+    const {parts}=item.build(n)
+    assert.equal(parts.length,4)
+    for(const part of parts) assert.ok(Number.isFinite(part.answer),item.name)
+  }
+})
+
+test('Each paper has a unique question PDF and linked mark scheme',async()=>{
+  const fs=await import('node:fs')
+  const papers=JSON.parse(fs.readFileSync(new URL('../data/papers.json',import.meta.url)))
+  assert.equal(new Set(papers.map(p=>p.qp.url)).size,108)
+  for(const p of papers) for(const file of [p.qp,p.ms]){
+    assert.equal(new URL(file.url).origin,'https://pmt.physicsandmathstutor.com')
+    assert.ok(file.pages>0)
+  }
+})

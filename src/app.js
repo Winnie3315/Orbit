@@ -31,7 +31,7 @@ function home() {
     `<div class="hero"><small>ФИЗИКА　 /　 AS & A LEVEL　 9702</small>
  <h1>${C[k]}</h1><p>Урок ${D[S.i][0].split(" ")[0]}　 ${lessonName(S.i)}</p>
  <div class=row><a class=go href="#learn/${S.i}">Продолжить</a><button onclick="byTopic('book',${k})">${count} ${noun(count)}</button></div></div>
- <section class=directory><div class=row><h2>Разделы курса</h2><span class=push>${D.length} уроков</span></div>
+ <div class=library><button onclick="practiceMode('series',0)"><strong>Серии задач</strong><small>78 серий　/　312 пунктов</small></button><button onclick="practiceMode('papers',0)"><strong>Cambridge 9702</strong><small>108 подборок с ответами</small></button></div><section class=directory><div class=row><h2>Разделы курса</h2><span class=push>${D.length} уроков</span></div>
  <div class=tabs>${["Все", "AS", "A Level", "Практика"].map((v, j) => `<button data-group="${j}">${v}</button>`).join("")}</div>
  <div id=chapters></div></section>`;
   const tabs = document.querySelectorAll(".tabs button");
@@ -47,7 +47,7 @@ function home() {
       const total = Q.filter((o) => o.k === n).length;
       return `<details class=chapter><summary><span class=num>${pad(n)}</span><b>${name}</b><span class=push>${done} / ${ids.length}</span></summary>
  ${ids.map((id) => `<a href="#learn/${id}">${lessonName(id)}<small>${S.done[id] ? "Изучено" : D[id][0].split(" ")[0]}</small></a>`).join("")}
- <div class=row><button onclick="byTopic('book',${n})">${total} ${noun(total)}</button><button onclick="byTopic('sheet',${n})">Формулы</button></div></details>`;
+ <div class=row><button onclick="byTopic('book',${n})">${total} ${noun(total)}</button><button onclick="practiceMode('series',${n})">Серии</button><button onclick="practiceMode('papers',${n})">Cambridge</button><button onclick="byTopic('sheet',${n})">Формулы</button></div></details>`;
     }).join("");
   }
   render(0);
@@ -63,7 +63,7 @@ function noun(n) {
 }
 function progress() {
   $("page").innerHTML =
-    `<h1>Прогресс</h1><article><h2>Изучено уроков　${$("meter").textContent}</h2><h2>Решено задач　${Q.filter((o) => solved(o.id)).length} / ${Q.length}</h2><button onclick="filters.book={k:0,m:4,s:''};jump('book')">Повторить ошибки</button></article>
+    `<h1>Прогресс</h1><article><h2>Изучено уроков　${$("meter").textContent}</h2><h2>Решено задач　${Q.filter((o) => solved(o.id)).length} / ${Q.length}</h2><p>Серий пройдено полностью　${cases.filter((c, i) => Array.from({ length: 9 }, (_, v) => attempt(i, v + 1)).some((r) => r.won?.length === 4)).length} / 78<br>Подборок Cambridge завершено　${papers.filter((p) => S.papers?.[p.key]?.done).length} / 108</p><button onclick="filters.book={k:0,m:4,s:''};jump('book')">Повторить ошибки</button></article>
  <article><h2>Перенос данных</h2><p>Уроки, решения и заметки сохраняются на этом устройстве. Для переноса со старой версии выбери файл Orbit.json.</p>
  <button class=go onclick="backup()">Скачать копию</button>
  <label>Восстановить из копии <input type=file accept=".json" onchange="restore(this)"></label></article>
@@ -113,12 +113,19 @@ let previous = "",
 function navigate() {
   let [type, suffix] = location.hash.slice(1).split("/"),
     id = Number(suffix);
-  if (["sheet", "book", "home"].includes(previous))
+  if (["sheet", "book", "home", "series", "papers"].includes(previous))
     positions[previous] = window.scrollY;
   previous = type || "home";
   cancelAnimationFrame(frame);
   const active =
-    { formula: "sheet", problem: "book", learn: "home" }[type] ||
+    {
+      formula: "sheet",
+      problem: "book",
+      series: "book",
+      case: "book",
+      papers: "book",
+      learn: "home",
+    }[type] ||
     type ||
     "home";
   document.body.className = !type || type === "home" ? "home" : "inside";
@@ -128,6 +135,9 @@ function navigate() {
   if (type === "book" || type === "sheet") catalog(type);
   else if (type === "formula" && F[id]) explain(F[id]);
   else if (type === "problem" && Q[id]) question(Q[id]);
+  else if (type === "series") series();
+  else if (type === "case" && cases[id]) caseView(id);
+  else if (type === "papers") originals();
   else if (type === "progress") progress();
   else if (type === "learn") show(D[id] ? id : S.i);
   else home();
@@ -139,9 +149,13 @@ async function start() {
     if (!r.ok) throw Error(name);
     return r.json();
   };
-  const [course, lessons, formulas, base, kinematics] = await Promise.all(
-    ["course", "lessons", "formulas", "problems", "kinematics"].map(load),
-  );
+  const [course, lessons, formulas, base, kinematics, archive] =
+    await Promise.all(
+      ["course", "lessons", "formulas", "problems", "kinematics", "papers"].map(
+        load,
+      ),
+    );
+  papers = archive;
   C = course.map((c) => c.name);
   oral = course.map((c) => c.review);
   D = lessons.map((l) => [l.name, l.text, l.input, l.output, l.equation]);

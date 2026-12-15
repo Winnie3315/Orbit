@@ -5,7 +5,7 @@ function catalog(type) {
     filt = filters[type];
   $("page").innerHTML =
     `<small>ФИЗИКА　/　9702</small><h1>${book ? "Задачник" : "Шпаргалка"}</h1>
-<p>${book ? "Решено " + Q.filter((o) => solved(o.id)).length + " из " + Q.length + "" : "102 разбора с примерами и задачами"}</p>
+${book ? modes("book", filt.k) : ""}<p>${book ? "Решено " + Q.filter((o) => solved(o.id)).length + " из " + Q.length + "" : "102 разбора с примерами и задачами"}</p>
 <div class="row tools"><input id=searcher type=search aria-label="Поиск" placeholder="Поиск по словам и формулам"><select id=group aria-label="Раздел"><option value=0>Все разделы</option>${C.slice(
       1,
     )
@@ -47,6 +47,8 @@ ${book ? "" : "<details><summary>Обозначения, приставки и �
       $("topic").hidden = +$("group").value != 2;
     }
     filt.k = +$("group").value;
+    if (book)
+      document.querySelector(".modes").outerHTML = modes("book", filt.k);
     filt.m = book ? +$("mode").value : 0;
     populate(type);
   };
@@ -139,7 +141,7 @@ function question(o) {
     grade(o, $("response").value);
   };
 }
-function grade(o, s) {
+function readAnswer(s) {
   let parts = s
       .replaceAll("−", "-")
       .replaceAll(",", ".")
@@ -151,6 +153,13 @@ function grade(o, s) {
     !parts.every((x) => /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(x)) ||
     !Number.isFinite(v)
   ) {
+    return NaN;
+  }
+  return v;
+}
+function grade(o, s) {
+  const v = readAnswer(s);
+  if (!Number.isFinite(v)) {
     $("verdict").textContent = "Проверь запись числа.";
     return;
   }

@@ -17,7 +17,7 @@
   }
   function paint() {
     const mobile = innerWidth < 730,
-      home = document.body.classList.contains("home");
+      home = !document.documentElement.classList.contains("space") && document.body.classList.contains("home");
     const w = innerWidth,
       h = mobile ? 600 : 720,
       d = Math.min(1.65, devicePixelRatio, 2000 / w);

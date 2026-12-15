@@ -11,16 +11,24 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="src/type.css" />
     <link rel="stylesheet" href="src/style.css" />
+    <script defer src="src/planet.js"></script>
     <script defer src="src/sky.js"></script>
     <script defer src="src/models.js"></script>
     <script defer src="src/labs.js"></script>
     <script defer src="src/practice.js"></script>
+    <script defer src="data/series.js"></script>
+    <script defer src="src/exams.js"></script>
     <script defer src="src/catalog.js"></script>
     <script defer src="src/lesson.js"></script>
     <script defer src="src/app.js"></script>
   </head>
   <body>
     <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas
+      id="planet"
+      tabindex="0"
+      aria-label="Планета с кольцами. Для вращения проведи пальцем или используй стрелки."
+    ></canvas>
     <header>
       <a class="logo" href="#home" aria-label="Орбита, главная"
         ><svg

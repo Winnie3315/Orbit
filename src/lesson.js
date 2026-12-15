@@ -12,7 +12,7 @@ function show(j) {
   freeze = false;
   last = 0;
   $("page").innerHTML =
-    `<small>9702　/　${k < 12 ? "AS" : k < 26 ? "A LEVEL" : "PRACTICAL"}　/　${C[k]}</small><h1>${title}</h1><p>${en}</p><div class=row><button onclick="byTopic('book',${k})">Все задачи (${Q.filter((o) => o.k === k).length})</button><button onclick="byTopic('sheet',${k})">Формулы раздела</button></div>
+    `<small>9702　/　${k < 12 ? "AS" : k < 26 ? "A LEVEL" : "PRACTICAL"}　/　${C[k]}</small><h1>${title}</h1><p>${en}</p><div class=row><button onclick="byTopic('book',${k})">Все задачи (${Q.filter((o) => o.k === k).length})</button><button onclick="byTopic('sheet',${k})">Формулы раздела</button><button onclick="practiceMode('series',${k})">Серии</button><button onclick="practiceMode('papers',${k})">Cambridge</button></div>
 <article><h2>Как это работает</h2><p>${t}</p><div class=eq>${e}</div><details><summary>Разберём на числах</summary>Подставь 6 в выражение выше. Получится ${fmt(f(6))} (${y}). Если взять 12, результат будет ${fmt(f(12))}. Попробуй объяснить, почему он так меняется.</details></article>
 ${k == 2 ? flight() : [7, 8, 12, 17, 21].includes(k) ? demo(k) : ""}
 <section class=lab><small>МОДЕЛЬ　/　${y}</small><output id=out></output><canvas id=plot width=800 height=340></canvas><label>${x}　<b id=val></b><input id=slider type=range min=1 max=20 value=6 oninput="graph()"></label><small>Сначала предскажи результат для 12, затем передвинь ползунок.</small></section>
