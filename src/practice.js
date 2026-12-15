@@ -15,12 +15,17 @@ function tasks() {
         .filter((v) => Math.abs(f(v) - f(c)) <= Math.abs(f(c)) * 0.005)
         .length === 1;
   answers = [f(a), f(b) - f(a), inv ? c : (f(c) + f(b)) / 2];
+  e = ink(lessonTex[i]);
   steps = [
     e + " → " + fmt(f(a)),
     fmt(f(b)) + " − (" + fmt(f(a)) + ") = " + fmt(answers[1]),
     inv
       ? e + ". Проверь подстановкой " + c + " → " + fmt(f(c))
-      : "(" + fmt(f(c)) + " + " + fmt(f(b)) + ") / 2 = " + fmt(answers[2]),
+      : ink(
+          numericTex("(" + fmt(f(c)) + "+" + fmt(f(b)) + ")/2") +
+            "=" +
+            numericTex(fmt(answers[2])),
+        ),
   ];
   let q = [
     x + " = " + a + ". Найди результат (" + y + ").",

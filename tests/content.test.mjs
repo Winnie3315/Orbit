@@ -97,3 +97,32 @@ test("9709 topic links, page bounds and practice generators", async () => {
     }
   }
 });
+
+test("Formula banks and all generated calculations render with local KaTeX", async () => {
+  const vm = await import("node:vm");
+  const { createRequire } = await import("node:module");
+  const katex = createRequire(import.meta.url)("../vendor/katex.min.js");
+  const source = (path) =>
+    readFileSync(new URL("../" + path, import.meta.url), "utf8");
+  const { physicsTex, mathTex, lessonTex, cases, numericTex } =
+    vm.runInNewContext(
+      source("data/notation.js") +
+        source("data/series.js") +
+        "\nfunction numericTex" +
+        source("src/notebook.js").split("function numericTex")[1] +
+        "\n;({physicsTex,mathTex,lessonTex,cases,numericTex})",
+      { fmt: (n) => Number(n.toPrecision(6)).toString().replace(".", ",") },
+    );
+  assert.equal(physicsTex.length, formulas.length);
+  assert.equal(mathTex.length, 30);
+  assert.equal(lessonTex.length, data("lessons").length);
+  for (const row of [...physicsTex, ...lessonTex, ...mathTex.flat()]) {
+    for (const tex of row.split(";"))
+      katex.renderToString(tex, { displayMode: true });
+  }
+  for (const task of cases)
+    for (let v = 1; v <= 9; v++) {
+      for (const part of task.build(v).parts)
+        katex.renderToString(numericTex(part.calculation));
+    }
+});

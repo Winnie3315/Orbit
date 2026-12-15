@@ -1,8 +1,14 @@
-const version = "orbita-7.0";
+const version = "orbita-8.0";
 const files = [
   "./",
   "manifest.webmanifest",
   "src/style.css",
+  "src/notebook.css",
+  "vendor/katex.css",
+  "vendor/katex.min.js",
+  "data/notation.js",
+  "src/notebook.js",
+  "src/graphs.js",
   "data/maths.json",
   "data/math-topics.js",
   "src/maths.js",

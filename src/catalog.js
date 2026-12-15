@@ -103,7 +103,7 @@ function populate(type) {
         last = o.k;
         return (
           head +
-          `<button class=card onclick="jump('${book ? "problem/" + o.id : "formula/" + o.j}')"><small>${book ? (solved(o.id) ? "Решено　" : "") + "№ " + (o.id + 1) + (o.topic ? "　/　" + o.topic : o.mix ? "　/　Смешанная" : "") : o.title}</small><br>${book ? o.q : "<b>" + o.e + "</b>"}</button>`
+          `<button class=card onclick="jump('${book ? "problem/" + o.id : "formula/" + o.j}')"><small>${book ? (solved(o.id) ? "Решено　" : "") + "№ " + (o.id + 1) + (o.topic ? "　/　" + o.topic : o.mix ? "　/　Смешанная" : "") : o.title}</small><br>${book ? o.q : ink(physicsTex[o.j])}</button>`
         );
       })
       .join("");
@@ -112,7 +112,7 @@ function populate(type) {
 function explain(o) {
   let lines = o.d.split(/(?<=[.!?]) (?=[А-ЯЁA-Z])/u);
   $("page").innerHTML =
-    `<button onclick="jump('sheet')">Шпаргалка</button><article><small>${o.k}　/　${C[o.k]}</small><h1>${o.title}</h1><div class=eq>${o.e}</div><h2>Откуда это берётся</h2><ol>${lines.map((x) => "<li>" + x + "</li>").join("")}</ol>
+    `<button onclick="jump('sheet')">Шпаргалка</button><article><small>${o.k}　/　${C[o.k]}</small><h1>${o.title}</h1><div class=eq>${ink(physicsTex[o.j])}</div><h2>Откуда это берётся</h2><ol>${lines.map((x) => "<li>" + x + "</li>").join("")}</ol>
 <h2>Проверь на примере</h2><p>${o.q}</p><details><summary>Разобрать пример</summary>${o.r}</details></article>
 ${Q.filter((q) => q.j == o.j)
   .map(
@@ -131,7 +131,7 @@ function question(o) {
 <article><small>${C[o.k]}　/　${o.topic || (o.mix ? "Смешанная" : "Практика")}</small><h1>№ ${id + 1}</h1><p style="font-size:1.16rem">${o.q}</p>
 <form id=solve class=row><input autocomplete=off id=response placeholder="Ответ" class=ans required aria-label="Численный ответ"><button class=go>Проверить</button></form>
 <small>Только число · допуск 0,5% · можно ввести 2/3 или 1,2e-3</small><div id=verdict class=feedback aria-live=polite>${solved(id) ? "Решено ранее" : ""}</div>
-<details><summary>Показать формулу</summary><div class=eq>${o.e}</div><button onclick="jump('formula/${o.j}')">Откуда формула?</button></details>
+<details><summary>Показать формулу</summary><div class=eq>${ink(physicsTex[o.j])}</div><button onclick="jump('formula/${o.j}')">Откуда формула?</button></details>
 <details><summary>Разбор решения</summary><p>${o.r}</p><b>Ответ　${fmt(o.a)}</b></details></article>
 <div class=row><button onclick="byTopic('sheet',${o.k})">Формулы раздела</button>${next != id ? '<button class="push go" onclick="jump(\'problem/' + next + "')\">Следующая</button>" : ""}</div>`;
   $("response").value = drafts[id] || "";

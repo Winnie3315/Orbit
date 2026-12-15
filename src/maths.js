@@ -112,7 +112,14 @@ function mathView(type, id) {
   if (type === "mbook") {
     root.innerHTML =
       heading +
-      `<h1>Cambridge 9709</h1><div class="row tools"><select id=mTopic><option value="">Все разделы</option>${mathTopics.map((t) => `<option value="${t[0]}">${mName(t)}</option>`).join("")}</select><select id=mPaper><option value="">${M("Все работы", "All papers")}</option>${["Pure 1", "Pure 2", "Pure 3", "Mechanics", "Statistics 1", "Statistics 2"].map((t, i) => `<option value="${i + 1}">${t}</option>`).join("")}</select></div><label><input type=checkbox id=retryOnly> Повторить</label><div id=mResults></div>`;
+      `<h1>Cambridge 9709</h1><div class="row tools"><select id=mTopic><option value="">Все разделы</option>${sectionsMath()
+        .map(
+          ([name, items]) =>
+            `<optgroup label="${name}">${items.map((t) => `<option value="${t[0]}">${mName(t)}</option>`).join("")}</optgroup>`,
+        )
+        .join(
+          "",
+        )}</select><select id=mPaper><option value="">${M("Все работы", "All papers")}</option>${["Pure 1", "Pure 2", "Pure 3", "Mechanics", "Statistics 1", "Statistics 2"].map((t, i) => `<option value="${i + 1}">${t}</option>`).join("")}</select></div><label><input type=checkbox id=retryOnly> Повторить</label><div id=mResults></div>`;
     $("mTopic").value = topic(id) ? id : "";
     function results() {
       let rows = all.filter(
@@ -144,12 +151,8 @@ function mathView(type, id) {
     root.innerHTML =
       heading +
       `<h1>${type === "msheet" ? "Формулы" : M("Тренировка", "Practice")}</h1>` +
-      mathTopics
-        .map(
-          (t) =>
-            `<a class="card mcard" href="#mtopic/${t[0]}"><small>${mName(t)}</small><br><b>${type === "msheet" ? t[3] : t[6](3)[0]}</b></a>`,
-        )
-        .join("");
+      graphLink();
+    mathSheet(type === "mpractice");
     return;
   }
   if (type === "mtopic") {
@@ -162,7 +165,7 @@ function mathView(type, id) {
       [question, answer, solution] = drill(n);
     root.innerHTML =
       heading +
-      `<h1>${mName(selected)}</h1><article><div class=eq>${eq}</div><h2>Откуда это берётся</h2><p>${why}</p><div class=eq>${extra}</div></article>
+      `<h1>${mName(selected)}</h1><article><div class=eq>${topicInk(selected)}</div><h2>Откуда это берётся</h2><p>${why}</p><div class=eq>${topicInk(selected, 1)}</div></article>${"tqfaeld".includes(code) ? graphLink({ t: 0, q: 4, f: 3, a: 5, e: 8, l: 9, d: 10 }[code]) : ""}
   <article><small>${M("Тренировка", "Practice")} · ${n - 2} / 10</small><p>${question}</p><form class=row id=mSolve><input class=ans required placeholder="Ответ" aria-label="Ответ"><button class=go>Проверить</button></form><p id=mFeedback role=status>${state.won?.[n] ? "Решено" : ""}</p><details><summary>Разбор решения</summary><p>${solution} = ${fmt(answer)}</p></details><button id=newValues>Сменить числа</button></article>
   <label class=row><input type=checkbox id=mKnow ${state.done ? "checked" : ""}>Тему знаю</label>
   <h2>Cambridge · ${byCode(code).length}</h2>${list(byCode(code))}<a class=mitem href="#msheet">Формулы</a>`;
@@ -200,27 +203,10 @@ function mathView(type, id) {
   }
   const last = topic(S.lastMath) || mathTopics[0];
   root.innerHTML =
-    `<div class=hero><small>MATHEMATICS　/　AS & A LEVEL　9709</small><h1>${mName(last)}</h1><p>${last[3]}</p><div class=row><a class=go href="#mtopic/${last[0]}">Продолжить</a><a href="#msheet">Формулы</a></div></div>
+    `<div class=hero><small>MATHEMATICS　/　AS & A LEVEL　9709</small><h1>${mName(last)}</h1><p>${topicInk(last)}</p><div class=row><a class=go href="#mtopic/${last[0]}">Продолжить</a><a href="#msheet">Формулы</a></div></div>
  <div class=library><button onclick="jump('mpractice')"><strong>${M("Тренировка", "Practice")}</strong><small>30 × 10</small></button><button onclick="jump('mbook')"><strong>Cambridge</strong><small>${all.length} · 9709</small></button></div>
- <h2>Разделы курса</h2>` +
-    [
-      [0, 9, "Pure Mathematics 1"],
-      [9, 15, "Pure Mathematics 2 & 3"],
-      [15, 20, "Mechanics"],
-      [20, 25, "Statistics 1"],
-      [25, 30, "Statistics 2"],
-    ]
-      .map(
-        ([a, b, name]) =>
-          `<details class=chapter ${mathTopics.slice(a, b).includes(last) ? "open" : ""}><summary><b>${name}</b><small class=push>${b - a}</small></summary>${mathTopics
-            .slice(a, b)
-            .map(
-              (t) =>
-                `<a href="#mtopic/${t[0]}">${mName(t)}<small>${S.math[t[0]]?.done ? "Изучено" : byCode(t[0]).length}</small></a>`,
-            )
-            .join("")}</details>`,
-      )
-      .join("") +
+ ${graphLink()}<h2>Разделы курса</h2>` +
+    mathMenu(last) +
     `<p><a href="https://www.cambridgeinternational.org/Images/697427-2026-2027-syllabus.pdf">Cambridge 9709 · Syllabus</a></p>`;
 }
 // Plot in mathematical coordinates, with one adjustable parameter per lesson.

@@ -1,0 +1,198 @@
+.ink {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 26px;
+  max-width: 100%;
+  font: normal 18px/1.35 serif;
+  letter-spacing: normal;
+  text-transform: none;
+  padding: 5px 0;
+  overflow-wrap: normal;
+  white-space: normal;
+  color: #eef6ff;
+}
+.ink .katex-display {
+  margin: 0;
+  max-width: 100%;
+  font-size: 18px;
+}
+.ink .katex-display > .katex {
+  text-align: left;
+}
+.ink .katex-html {
+  display: inline-block;
+}
+.ink .katex {
+  white-space: nowrap;
+}
+.card:has(.ink) {
+  padding: 18px 30px 18px 10px;
+  background: transparent;
+}
+.eq:has(.ink) {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 16px;
+  background: #071421;
+}
+.band {
+  margin: 36px 0 8px;
+  font-size: clamp(17px, 3vw, 22px);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.band span {
+  font: 14px monospace;
+  color: var(--blue);
+}
+#functionSky {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.maths #sky,
+.maths .orbitStage {
+  display: none;
+}
+.maths #functionSky {
+  display: block;
+  mask-image: linear-gradient(#0009, #000, #0005);
+}
+.maths:has(.home) #functionSky {
+  mask-image: linear-gradient(90deg, transparent 36%, black 60%);
+}
+.maths body {
+  background:
+    radial-gradient(ellipse at 70% 5%, #0d2c30, transparent 650px), #051218;
+}
+.maths .home .hero {
+  max-width: 50%;
+  padding-top: 6vw;
+  min-height: min(36vw, 490px);
+}
+.maths .hero .ink {
+  color: var(--blue);
+}
+.maths .eq,
+.maths article,
+.maths .library button {
+  background: #091d23de;
+}
+.maths button.go,
+.maths .go {
+  background: var(--blue);
+  color: #021813;
+}
+.maths .mcard small {
+  font:
+    500 15px/1.5 Onest,
+    sans-serif;
+  letter-spacing: 0.01em;
+}
+.maths .block summary {
+  gap: 10px;
+}
+.maths .block b {
+  font-size: 15px;
+}
+.graphLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 15px 16px;
+  border: 1px solid #68d9bf55;
+  border-radius: 11px;
+  background: #0a282b;
+  margin: 18px 0;
+}
+.graphLink span {
+  font:
+    italic 16px Georgia,
+    serif;
+  color: #b2d4cd;
+}
+.chart canvas {
+  width: 100%;
+  display: block;
+  touch-action: pan-y;
+  background: #061620;
+  border-radius: 10px;
+}
+.chart label {
+  display: block;
+  margin-top: 14px;
+}
+.chart output {
+  font: 16px monospace;
+  color: var(--blue);
+}
+#coords {
+  font: 15px monospace;
+  color: #ffcb9f;
+}
+#curvePick,
+#mSection {
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 729px) {
+  .maths:has(.home) #functionSky {
+    mask-image: linear-gradient(
+      transparent 88px,
+      black 160px,
+      black min(75vw, 340px),
+      #0001 min(106vw, 430px)
+    );
+  }
+  .maths .home .hero {
+    max-width: 100%;
+    padding: min(58vw, 280px) 0 26px;
+  }
+  .maths .hero .ink {
+    margin: 16px 0;
+  }
+  .maths .block summary {
+    padding: 18px 0;
+  }
+  .maths .block .push {
+    white-space: nowrap;
+  }
+}
+.ink .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  padding: 4px 0;
+}
+.ink .katex-display > .katex {
+  width: max-content;
+}
+.ink .katex-display::-webkit-scrollbar {
+  height: 3px;
+}
+.ink .katex-display::-webkit-scrollbar-thumb {
+  background: var(--edge);
+}
+.ink .katex-display {
+  flex-shrink: 0;
+}
+@media (max-width: 359px) {
+  .card:has(.ink) {
+    padding-left: 0;
+    padding-right: 20px;
+  }
+  .eq:has(.ink) {
+    padding-inline: 9px;
+  }
+  .card:has(.ink)::after {
+    right: 5px;
+  }
+}

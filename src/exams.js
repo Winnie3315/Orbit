@@ -177,7 +177,7 @@ function caseView(index) {
  <form class=row id="part${n}"><input required autocomplete=off class=ans aria-label="Ответ ${n + 1}" placeholder="Число"><button class=go>Проверить</button></form>
  <div class=feedback aria-live=polite id="mark${n}">${record.won.includes(n) ? "Решено" : ""}</div>
  <details><summary>Подсказка</summary>${part.hint}</details>
- <details><summary>Разбор пункта</summary><p>${part.hint}.</p><div class=eq>${part.calculation} = ${fmt(part.answer)}</div></details></section>`,
+ <details><summary>Разбор пункта</summary><p>${part.hint}.</p><div class=eq>${solutionInk(part)}</div></details></section>`,
    )
    .join("")}
  <button onclick="jump('formula/${formula.j}')">Вывод основной формулы</button></article>

@@ -44,9 +44,13 @@ function home() {
       let ids = D.map((d, id) => id).filter((id) => parseInt(D[id][0]) === n);
       const done = ids.filter((id) => S.done[id]).length;
       const total = Q.filter((o) => o.k === n).length;
-      return `<details class=chapter><summary><span class=num>${pad(n)}</span><b>${name}</b><span class=push>${done} / ${ids.length}</span></summary>
+      const [first, ru, en] = physicalGroup(n);
+      return (
+        (n === first ? band(M(ru, en), first) : "") +
+        `<details class=chapter><summary><span class=num>${pad(n)}</span><b>${name}</b><span class=push>${done} / ${ids.length}</span></summary>
  ${ids.map((id) => `<a href="#learn/${id}">${lessonName(id)}<small>${S.done[id] ? "Изучено" : D[id][0].split(" ")[0]}</small></a>`).join("")}
- <div class=row><button onclick="byTopic('book',${n})">${total} ${noun(total)}</button><button onclick="practiceMode('series',${n})">Серии</button><button onclick="practiceMode('papers',${n})">Cambridge</button><button onclick="byTopic('sheet',${n})">Формулы</button></div></details>`;
+ <div class=row><button onclick="byTopic('book',${n})">${total} ${noun(total)}</button><button onclick="practiceMode('series',${n})">Серии</button><button onclick="practiceMode('papers',${n})">Cambridge</button><button onclick="byTopic('sheet',${n})">Формулы</button></div></details>`
+      );
     }).join("");
   }
   render(0);
@@ -133,6 +137,7 @@ function navigate() {
   const isMath = [
     "math",
     "mtopic",
+    "graphs",
     "mbook",
     "msheet",
     "mread",
@@ -148,7 +153,9 @@ function navigate() {
     isMath,
     isMath ? { mread: "mbook", mtopic: "math" }[type] || type : active,
   );
-  if (isMath) mathView(type, suffix);
+  functionSky();
+  if (type === "graphs") graphPage(id);
+  else if (isMath) mathView(type, suffix);
   else if (type === "book" || type === "sheet") catalog(type);
   else if (type === "formula" && F[id]) explain(F[id]);
   else if (type === "problem" && Q[id]) question(Q[id]);
