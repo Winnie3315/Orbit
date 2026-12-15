@@ -11,6 +11,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="src/type.css" />
     <link rel="stylesheet" href="src/style.css" />
+    <script defer src="src/flow.js"></script>
     <script defer src="src/reader.js"></script>
     <script defer src="src/menu.js"></script>
     <script defer src="src/planet.js"></script>
@@ -26,11 +27,13 @@
   </head>
   <body>
     <canvas id="sky" aria-hidden="true"></canvas>
-    <canvas
-      id="planet"
-      tabindex="0"
-      aria-label="Планета с кольцами. Для вращения проведи пальцем или используй стрелки."
-    ></canvas>
+    <div class="orbitStage">
+      <canvas
+        id="planet"
+        tabindex="0"
+        aria-label="Планета с кольцами. Для вращения проведи пальцем или используй стрелки."
+      ></canvas>
+    </div>
     <header>
       <a class="logo" href="#home" aria-label="Орбита, главная"
         ><svg

@@ -928,3 +928,125 @@ html:not(.still) #drawer[open] {
     top: 66px;
   }
 }
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+.orbitStage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 850px;
+  overflow: clip;
+  pointer-events: none;
+  contain: paint;
+}
+.orbitStage #planet {
+  pointer-events: auto;
+}
+main,
+header,
+.row > * {
+  min-width: 0;
+}
+#paperView {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+.readModes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0 16px;
+}
+.readModes button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+  border-color: transparent;
+  background: transparent;
+}
+.readModes [aria-pressed="true"] {
+  background: #193452;
+  color: #d9edff;
+  border-color: #41658c;
+}
+.readModes small {
+  margin-left: auto;
+  letter-spacing: 0;
+  font:
+    500 12px/1.35 Onest,
+    sans-serif;
+  max-width: 54%;
+  text-align: right;
+}
+.paperFlow {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  line-height: 1.58;
+  padding: 4px 0 12px;
+}
+.paperFlow p {
+  color: #e7effc;
+  margin: 0;
+  padding: 0 4px;
+  font: inherit;
+  user-select: text;
+}
+.scanPart {
+  border-radius: 9px;
+  padding: 10px 6px;
+  background: white;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+.scanPart canvas {
+  margin: auto;
+}
+@media (max-width: 390px) {
+  .controls {
+    gap: 4px;
+  }
+  .controls button {
+    min-width: 36px;
+  }
+  .controls select {
+    padding-inline: 4px;
+  }
+  .library strong {
+    overflow-wrap: anywhere;
+  }
+}
+main:has(#paperView) {
+  padding-top: 14px;
+  max-width: 760px;
+}
+main:has(#paperView) .modes {
+  margin: 10px 0 2px;
+}
+main:has(#paperView) .modes button {
+  padding-block: 6px;
+}
+#paperView .scanPart {
+  background: #101b2c;
+  border: 1px solid #99c0fc24;
+  padding: 12px 6px;
+}
+#paperView .scanPart canvas {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+#paperView .scoreTag {
+  color: var(--blue);
+  font: 500 13px Onest;
+  justify-self: end;
+  margin-top: -8px;
+}
+#paperView .scanPart:has(canvas) {
+  scrollbar-width: thin;
+}
+.readModes small {
+  font-size: 11px;
+}

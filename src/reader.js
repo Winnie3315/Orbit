@@ -6,6 +6,7 @@ function reader(pack, initial) {
   page.innerHTML = `<div class=row><button id=backList>← Архив задач</button><small>9702 / ${pack.key}</small></div>
  <div class=modes><button id=qp>Задания</button><button id=ms>Оценивание</button></div>
  <div class=controls><button id=prev aria-label="Назад">‹</button><select id=folio aria-label="Страница"></select><button id=next aria-label="Вперёд">›</button><button id=minus aria-label="Уменьшить">−</button><button id=plus aria-label="Увеличить">+</button></div>
+ <div class="readModes"><button id=reflow>Текст</button><button id=sheetMode>PDF</button><small id=ocrState role=status></small></div>
  <div id=loading role=status></div><div id=paperView tabindex=0></div>
  <div class=row><button id=advance>Дальше</button><a id=original target=_blank rel=noopener>Оригинал PDF</a></div>
  <label>Заметки<textarea id=scratch rows=4></textarea></label>
@@ -34,7 +35,18 @@ function reader(pack, initial) {
   const jobs = {},
     box = $("paperView");
   const field = () => (kind === "qp" ? "page" : "markPage");
+  let flow = true;
+  function mode(value) {
+    flow = value;
+    zoom = 1;
+    paint();
+  }
+  $("reflow").onclick = () => mode(true);
+  $("sheetMode").onclick = () => mode(false);
   async function paint() {
+    $("reflow").setAttribute("aria-pressed", flow);
+    $("sheetMode").setAttribute("aria-pressed", !flow);
+    $("ocrState").textContent = "";
     const ticket = ++serial;
     rendering?.cancel();
     box.replaceChildren();
@@ -60,7 +72,9 @@ function reader(pack, initial) {
       const width = box.clientWidth * zoom;
       const viewport = sheet.getViewport({
         scale:
-          Math.min(2350, width * Math.min(2.5, devicePixelRatio + 0.5)) /
+          (flow
+            ? 1600
+            : Math.min(2350, width * Math.min(2.5, devicePixelRatio + 0.5))) /
           sheet.getViewport({ scale: 1 }).width,
       });
       const canvas = document.createElement("canvas");
@@ -74,10 +88,26 @@ function reader(pack, initial) {
       await rendering.promise;
       if (ticket !== serial) return;
       $("loading").textContent = "";
-      box.replaceChildren(canvas);
+      if (flow) {
+        paperFlow
+          .render(
+            canvas,
+            box,
+            zoom,
+            () => ticket === serial,
+            (ru, en) => {
+              $("ocrState").textContent =
+                document.documentElement.lang === "en" ? en : ru;
+            },
+            pack.key + "/" + kind + "/" + num,
+          )
+          .catch(() => {
+            if (ticket === serial) box.replaceChildren(canvas);
+          });
+      } else box.replaceChildren(canvas);
       box.scrollLeft = 0;
     } catch (e) {
-      console.warn("PDF",e);
+      console.warn("PDF", e);
       if (ticket !== serial) return;
       jobs[kind]?.destroy();
       delete jobs[kind];
@@ -119,6 +149,7 @@ function reader(pack, initial) {
   };
   closeReader = () => {
     serial++;
+    paperFlow.stop();
     rendering?.cancel();
     Object.values(jobs).forEach((j) => j.destroy());
     closeReader = null;

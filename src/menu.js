@@ -69,6 +69,7 @@ const phrases = `ОРБИТА|ORBIT
 Тесты|Multiple choice
 Развёрнутый ответ|Structured
 Повторить|Review
+Текст|Text
 Задания|Questions
 Оценивание|Mark scheme
 Мой результат|My work
