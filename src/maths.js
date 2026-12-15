@@ -112,7 +112,7 @@ function mathView(type, id) {
   if (type === "mbook") {
     root.innerHTML =
       heading +
-      `<h1>Cambridge 9709</h1><div class="row tools"><select id=mTopic><option value="">Все разделы</option>${sectionsMath()
+      `<h1>Cambridge 9709</h1>${paramLink()}${egeLink(true)}<div class="row tools"><select id=mTopic><option value="">Все разделы</option>${sectionsMath()
         .map(
           ([name, items]) =>
             `<optgroup label="${name}">${items.map((t) => `<option value="${t[0]}">${mName(t)}</option>`).join("")}</optgroup>`,
@@ -205,7 +205,7 @@ function mathView(type, id) {
   root.innerHTML =
     `<div class=hero><small>MATHEMATICS　/　AS & A LEVEL　9709</small><h1>${mName(last)}</h1><p>${topicInk(last)}</p><div class=row><a class=go href="#mtopic/${last[0]}">Продолжить</a><a href="#msheet">Формулы</a></div></div>
  <div class=library><button onclick="jump('mpractice')"><strong>${M("Тренировка", "Practice")}</strong><small>30 × 10</small></button><button onclick="jump('mbook')"><strong>Cambridge</strong><small>${all.length} · 9709</small></button></div>
- ${graphLink()}<h2>Разделы курса</h2>` +
+ ${paramLink()}${egeLink(true)}${graphLink()}<h2>Разделы курса</h2>` +
     mathMenu(last) +
     `<p><a href="https://www.cambridgeinternational.org/Images/697427-2026-2027-syllabus.pdf">Cambridge 9709 · Syllabus</a></p>`;
 }

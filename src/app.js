@@ -30,7 +30,7 @@ function home() {
     `<div class="hero"><small>ФИЗИКА　 /　 AS & A LEVEL　 9702</small>
  <h1>${C[k]}</h1><p>Урок ${D[S.i][0].split(" ")[0]}　 ${lessonName(S.i)}</p>
  <div class=row><a class=go href="#learn/${S.i}">Продолжить</a><button onclick="byTopic('book',${k})">${count} ${noun(count)}</button></div></div>
- <div class=library><button onclick="practiceMode('series',0)"><strong>Серии задач</strong><small>78 серий　/　312 пунктов</small></button><button onclick="practiceMode('papers',0)"><strong>Cambridge 9702</strong><small>108 подборок с ответами</small></button></div><section class=directory><div class=row><h2>Разделы курса</h2><span class=push>${D.length} уроков</span></div>
+ <div class=library><button onclick="practiceMode('series',0)"><strong>Серии задач</strong><small>78 серий　/　312 пунктов</small></button><button onclick="practiceMode('papers',0)"><strong>Cambridge 9702</strong><small>108 подборок с ответами</small></button></div>${egeLink(false)}<section class=directory><div class=row><h2>Разделы курса</h2><span class=push>${D.length} уроков</span></div>
  <div class=tabs>${["Все", "AS", "A Level", "Практика"].map((v, j) => `<button data-group="${j}">${v}</button>`).join("")}</div>
  <div id=chapters></div></section>`;
   const tabs = document.querySelectorAll(".tabs button");
@@ -138,6 +138,8 @@ function navigate() {
     "math",
     "mtopic",
     "graphs",
+    "params",
+    "mege",
     "mbook",
     "msheet",
     "mread",
@@ -154,7 +156,9 @@ function navigate() {
     isMath ? { mread: "mbook", mtopic: "math" }[type] || type : active,
   );
   functionSky();
-  if (type === "graphs") graphPage(id);
+  if (type === "params") params(id);
+  else if (type === "mege" || type === "ege") egePage(type === "mege", id);
+  else if (type === "graphs") graphPage(id);
   else if (isMath) mathView(type, suffix);
   else if (type === "book" || type === "sheet") catalog(type);
   else if (type === "formula" && F[id]) explain(F[id]);
@@ -209,6 +213,7 @@ async function start() {
     archive,
     mathArchive,
     marks,
+    egeData,
   ] = await Promise.all(
     [
       "course",
@@ -219,11 +224,13 @@ async function start() {
       "papers",
       "maths",
       "marks",
+      "ege",
     ].map(load),
   );
   papers = archive;
   mathPapers = mathArchive;
   markIndex = marks;
+  egeCatalog = egeData;
   C = course.map((c) => c.name);
   oral = course.map((c) => c.review);
   D = lessons.map((l) => [l.name, l.text, l.input, l.output, l.equation]);

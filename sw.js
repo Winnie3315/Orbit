@@ -1,4 +1,4 @@
-const version = "orbita-9.0";
+const version = "orbita-10.0";
 const files = [
   "./",
   "manifest.webmanifest",
@@ -19,6 +19,10 @@ const files = [
   "src/flow.js",
   "src/reader.js",
   "src/help.js",
+  "src/ege.js",
+  "data/ege.json",
+  "data/ege-drills.js",
+  "data/parameters.js",
   "data/marks.json",
   "src/exams.js",
   "src/type.css",

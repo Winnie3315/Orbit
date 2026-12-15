@@ -255,3 +255,59 @@
   border-top: 1px solid var(--edge);
   margin: 20px 0;
 }
+#eSearch {
+  width: 100%;
+  margin: 12px 0;
+}
+.external10,
+.eRow {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--edge);
+}
+.eRow span {
+  flex: 1;
+  color: var(--ink);
+}
+.eRow small {
+  white-space: nowrap;
+}
+.param p span {
+  color: #71ead0;
+}
+.param em {
+  color: #ffae74;
+  font-style: normal;
+}
+.param output {
+  display: block;
+  margin: 12px 0;
+  white-space: pre-wrap;
+  font:
+    15px/1.6 Onest,
+    sans-serif;
+}
+.param .row {
+  gap: 6px;
+  margin-top: 12px;
+}
+.param .row button {
+  padding: 7px 10px;
+}
+#pRange {
+  accent-color: #71ead0;
+}
+#pValue {
+  color: var(--blue);
+}
+#choices {
+  gap: 6px;
+}
+#choices button {
+  padding: 7px 10px;
+  min-width: 36px;
+}

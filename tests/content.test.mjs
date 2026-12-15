@@ -148,3 +148,49 @@ test("Exam help points to valid mark scheme pages and numbered rows", () => {
     });
   }
 });
+
+test("Parameter plots agree with root equations and critical counts", async () => {
+  const vm = await import("node:vm");
+  const { parameterLabs, labRoots } = vm.runInNewContext(
+    readFileSync(new URL("../data/parameters.js", import.meta.url), "utf8") +
+      ";({parameterLabs,labRoots})",
+  );
+  const expected = [
+    [1, 0, 1],
+    [0, 1, 2],
+    [1, 1, 0],
+    [0, Infinity, 2],
+    [1, 0, 1],
+    [0, 1, 1],
+    [0, 1, 1],
+    [2, 3, 2],
+    [2, 4, 3, 2],
+  ];
+  parameterLabs.forEach((lab, i) => {
+    lab[10].forEach((a, j) =>
+      assert.equal(labRoots(lab, a)?.length ?? Infinity, expected[i][j]),
+    );
+    for (let v = -40; v <= 40; v++)
+      for (const x of labRoots(lab, v / 10) || []) {
+        assert.ok(Math.abs(lab[7](x, v / 10) - lab[8](x, v / 10)) < 1e-5);
+      }
+  });
+});
+test("Exam catalogue and finite numerical drill answers", async () => {
+  const vm = await import("node:vm");
+  const sets = vm.runInNewContext(
+    readFileSync(new URL("../data/ege-drills.js", import.meta.url), "utf8") +
+      ";egeDrills",
+  );
+  const bank = data("ege");
+  for (const [sub, count] of [
+    ["math", 19],
+    ["physics", 26],
+  ]) {
+    assert.equal(sets[sub].length, count);
+    sets[sub].forEach((build, i) => {
+      assert.ok(bank[sub][i][1].length);
+      for (let n = 3; n <= 12; n++) assert.ok(Number.isFinite(build(n)[3]));
+    });
+  }
+});
