@@ -1,4 +1,4 @@
-<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Орбита · Физика 9702</title>
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#10363a"><title>Орбита · Физика 9702</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#162f32;font:16px/1.55 system-ui}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:15px 5%;background:#102e32;color:white}strong{letter-spacing:2px}button,input,select,textarea{font:inherit;border:1px solid #d6dfdb;border-radius:12px;padding:10px 14px;background:white;color:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover,.active{background:#d3f5d6;color:#123e32}header button,.go{background:#c0f493;color:#18352c;font-weight:650;border:0}main{max-width:900px;padding:26px 16px 90px;margin:auto}article,section{background:white;border-radius:21px;margin:16px 0;padding:clamp(16px,4vw,30px);border:1px solid #e1e6df}h1,h2,p{margin:0 0 14px}h1{font-size:clamp(27px,5vw,42px);letter-spacing:-1px;line-height:1.14}h2{font-size:21px}small,summary,a{color:#20695e;font-weight:600}.lab{background:#10363a;color:white}.lab small{color:#aff3c3}canvas{width:100%;display:block;margin:9px 0}input[type=range],textarea{width:100%;accent-color:#8add93}input[type=checkbox]{width:22px;height:22px;accent-color:#258159}.push{margin-left:auto}output{display:block;font-size:24px;color:#c1f894;font-weight:650}details{margin:13px 0}summary{padding:6px 0}dialog{border:0;border-radius:18px;width:520px;color:inherit}dialog::backdrop{background:#102e3299}dialog button{display:block;width:100%;text-align:left;margin:6px 0}#menu{max-height:60vh;overflow:auto}.eq{padding:13px;background:#edf6ec;border-radius:12px;font:600 17px/1.5 system-ui;overflow-wrap:anywhere}.ans{width:150px}progress{accent-color:#bff997;width:100px}.feedback{font-weight:600;margin-top:10px;color:#216356}label{display:block}#notice{background:#ffeab2} @media(max-width:550px){progress{display:none}header{font-size:14px}header button{padding:8px}main{padding-top:18px}}
 </style>
@@ -214,4 +214,16 @@ $('verdict').textContent=ok?'✓ Верно! '+fmt(o.a):v*o.a<0?'Проверь 
 window.onhashchange=navigate
 navigate()
 
+</script><script>
+if(location.protocol==='https:' && 'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').catch(()=>{document.getElementById('notice').textContent='Офлайн-режим недоступен. Проверь подключение и обнови страницу.'});
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  const btn=document.createElement('button');
+  btn.textContent='Установить';
+  btn.onclick=async()=>{await event.prompt();btn.remove()};
+  document.querySelector('header').append(btn);
+  window.addEventListener('appinstalled',()=>btn.remove(),{once:true})
+ });
+}
 </script></html>
