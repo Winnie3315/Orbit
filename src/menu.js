@@ -45,6 +45,8 @@ const phrases = `ОРБИТА|ORBIT
 Включена|On
 Выключена|Off
 Установить|Install
+Физика|Physics
+Математика|Mathematics
 Курс|Course
 Задачник|Problems
 Задачи|Problems
@@ -275,6 +277,9 @@ function initLanguage() {
     localize(document.body);
     watch();
   }
-  langChoice.onchange = apply;
+  langChoice.onchange = () => {
+    apply();
+    if (mathMode) navigate();
+  };
   apply();
 }

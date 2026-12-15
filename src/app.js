@@ -21,8 +21,7 @@ function save() {
     $("notice").textContent =
       "Сохранение недоступно. Скачай копию в разделе «Прогресс».";
   }
-  $("meter").textContent =
-    Object.values(S.done).filter(Boolean).length + " / " + D.length;
+  mathMeter();
 }
 function home() {
   let k = parseInt(D[S.i][0]),
@@ -131,11 +130,26 @@ function navigate() {
     }[type] ||
     type ||
     "home";
-  document.body.className = !type || type === "home" ? "home" : "inside";
+  const isMath = [
+    "math",
+    "mtopic",
+    "mbook",
+    "msheet",
+    "mread",
+    "mprogress",
+    "mpractice",
+  ].includes(type);
+  document.body.className =
+    !type || type === "home" || type === "math" ? "home" : "inside";
   window.paintSky();
   for (const link of document.querySelectorAll("nav a"))
     link.classList.toggle("active", link.hash === "#" + active);
-  if (type === "book" || type === "sheet") catalog(type);
+  subject(
+    isMath,
+    isMath ? { mread: "mbook", mtopic: "math" }[type] || type : active,
+  );
+  if (isMath) mathView(type, suffix);
+  else if (type === "book" || type === "sheet") catalog(type);
   else if (type === "formula" && F[id]) explain(F[id]);
   else if (type === "problem" && Q[id]) question(Q[id]);
   else if (type === "series") series();
@@ -150,7 +164,7 @@ function navigate() {
   else if (type === "learn") show(D[id] ? id : S.i);
   else home();
   scrollTo(0, positions[previous] || 0);
-  if (previous === "home") window.orbitScroll?.();
+  if (previous === "home" || previous === "math") window.orbitScroll?.();
   if (from && motionEnabled()) {
     $("page").animate(
       [
@@ -163,7 +177,7 @@ function navigate() {
       ],
       { duration: 430, easing: "cubic-bezier(.18,.72,.26,1)" },
     );
-    if (previous === "home")
+    if (previous === "home" || previous === "math")
       $("planet").animate(
         [
           { opacity: 0, scale: "1.45", rotate: "-16deg" },
@@ -179,13 +193,20 @@ async function start() {
     if (!r.ok) throw Error(name);
     return r.json();
   };
-  const [course, lessons, formulas, base, kinematics, archive] =
+  const [course, lessons, formulas, base, kinematics, archive, mathArchive] =
     await Promise.all(
-      ["course", "lessons", "formulas", "problems", "kinematics", "papers"].map(
-        load,
-      ),
+      [
+        "course",
+        "lessons",
+        "formulas",
+        "problems",
+        "kinematics",
+        "papers",
+        "maths",
+      ].map(load),
     );
   papers = archive;
+  mathPapers = mathArchive;
   C = course.map((c) => c.name);
   oral = course.map((c) => c.review);
   D = lessons.map((l) => [l.name, l.text, l.input, l.output, l.equation]);

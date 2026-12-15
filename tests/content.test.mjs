@@ -39,25 +39,61 @@ test("Independent checks of selected kinematics answers", () => {
   }
 });
 
-test('All practice variants produce four finite answers', async () => {
-  const vm = await import('node:vm')
-  const fs = await import('node:fs')
-  const source = fs.readFileSync(new URL('../data/series.js',import.meta.url),'utf8')
-  const series = vm.runInNewContext(source+';cases',{fmt:String})
-  assert.equal(series.length,78)
-  for (const item of series) for(let n=1;n<=9;n++){
-    const {parts}=item.build(n)
-    assert.equal(parts.length,4)
-    for(const part of parts) assert.ok(Number.isFinite(part.answer),item.name)
-  }
-})
+test("All practice variants produce four finite answers", async () => {
+  const vm = await import("node:vm");
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(
+    new URL("../data/series.js", import.meta.url),
+    "utf8",
+  );
+  const series = vm.runInNewContext(source + ";cases", { fmt: String });
+  assert.equal(series.length, 78);
+  for (const item of series)
+    for (let n = 1; n <= 9; n++) {
+      const { parts } = item.build(n);
+      assert.equal(parts.length, 4);
+      for (const part of parts)
+        assert.ok(Number.isFinite(part.answer), item.name);
+    }
+});
 
-test('Each paper has a unique question PDF and linked mark scheme',async()=>{
-  const fs=await import('node:fs')
-  const papers=JSON.parse(fs.readFileSync(new URL('../data/papers.json',import.meta.url)))
-  assert.equal(new Set(papers.map(p=>p.qp.url)).size,108)
-  for(const p of papers) for(const file of [p.qp,p.ms]){
-    assert.equal(new URL(file.url).origin,'https://pmt.physicsandmathstutor.com')
-    assert.ok(file.pages>0)
+test("Each paper has a unique question PDF and linked mark scheme", async () => {
+  const fs = await import("node:fs");
+  const papers = JSON.parse(
+    fs.readFileSync(new URL("../data/papers.json", import.meta.url)),
+  );
+  assert.equal(new Set(papers.map((p) => p.qp.url)).size, 108);
+  for (const p of papers)
+    for (const file of [p.qp, p.ms]) {
+      assert.equal(
+        new URL(file.url).origin,
+        "https://pmt.physicsandmathstutor.com",
+      );
+      assert.ok(file.pages > 0);
+    }
+});
+
+test("9709 topic links, page bounds and practice generators", async () => {
+  const vm = await import("node:vm");
+  const topics = vm.runInNewContext(
+    readFileSync(new URL("../data/math-topics.js", import.meta.url), "utf8") +
+      ";mathTopics",
+  );
+  const archive = data("maths");
+  const codes = new Set(topics.map((t) => t[0]));
+  assert.equal(codes.size, 30);
+  for (const topic of topics) {
+    for (let n = 3; n <= 12; n++) assert.ok(Number.isFinite(topic[6](n)[1]));
   }
-})
+  for (const { items, qp, ms } of Object.values(archive)) {
+    for (const [code, page, mark] of items) {
+      assert.ok(
+        codes.has(code) &&
+          page >= 1 &&
+          page <= qp.pages &&
+          mark >= 1 &&
+          mark <= ms.pages,
+      );
+    }
+  }
+});

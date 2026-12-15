@@ -3,7 +3,7 @@ let closeReader;
 function reader(pack, initial) {
   const history = ((S.papers ??= {})[pack.key] ??= {});
   const page = $("page");
-  page.innerHTML = `<div class=row><button id=backList>← Архив задач</button><small>9702 / ${pack.key}</small></div>
+  page.innerHTML = `<div class=row><button id=backList>← Архив задач</button><small>${pack.label || "9702 / " + pack.key}</small></div>
  <div class=modes><button id=qp>Задания</button><button id=ms>Оценивание</button></div>
  <div class=controls><button id=prev aria-label="Назад">‹</button><select id=folio aria-label="Страница"></select><button id=next aria-label="Вперёд">›</button><button id=minus aria-label="Уменьшить">−</button><button id=plus aria-label="Увеличить">+</button></div>
  <div class="readModes"><button id=reflow>Текст</button><button id=sheetMode>PDF</button><small id=ocrState role=status></small></div>
@@ -11,7 +11,7 @@ function reader(pack, initial) {
  <div class=row><button id=advance>Дальше</button><a id=original target=_blank rel=noopener>Оригинал PDF</a></div>
  <label>Заметки<textarea id=scratch rows=4></textarea></label>
  <div class=row><label><input id=complete type=checkbox> Завершено</label><label><input id=again type=checkbox> Повторить</label></div>`;
-  $("backList").onclick = () => jump("papers");
+  $("backList").onclick = () => jump(pack.back || "papers");
   $("scratch").value = history.notes || "";
   $("scratch").oninput = (e) => {
     history.notes = e.target.value;
@@ -132,7 +132,7 @@ function reader(pack, initial) {
       { length: pack[k].pages },
       (_, i) => `<option value="${i + 1}">${i + 1} / ${pack[k].pages}</option>`,
     ).join("");
-    turn(history[field()] || 2);
+    turn(history[field()] || (k === "qp" ? pack.start : pack.mark) || 2);
   }
   $("qp").onclick = () => choose("qp");
   $("ms").onclick = () => choose("ms");

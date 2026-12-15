@@ -1050,3 +1050,69 @@ main:has(#paperView) .modes button {
 .readModes small {
   font-size: 11px;
 }
+.subjects {
+  display: flex;
+  width: min(91%, 1080px);
+  margin: auto;
+  height: 48px;
+  gap: 22px;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y pinch-zoom;
+}
+.subjects a {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 10px 2px;
+}
+.subjects .here {
+  color: white;
+  border-bottom: 2px solid var(--blue);
+}
+.orbitStage {
+  top: 48px;
+}
+.maths {
+  --blue: #92ecd7;
+  --edge: #93ebdb33;
+}
+.maths #planet {
+  filter: hue-rotate(-49deg) saturate(1.22);
+}
+.maths .hero h1 {
+  font-size: clamp(24px, 3.1vw, 48px);
+  overflow-wrap: anywhere;
+}
+.maths .hero p {
+  font-family: Georgia, serif;
+  color: var(--blue);
+  font-size: 21px;
+}
+.maths .mitem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--edge);
+  padding: 16px 0;
+  gap: 10px;
+  color: var(--ink);
+}
+.maths .mcard {
+  display: block;
+  padding: 16px 0;
+  color: var(--ink);
+  border-bottom: 1px solid var(--edge);
+}
+.maths .eq {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.maths .tools select {
+  max-width: 100%;
+}
+@media (max-width: 729px) {
+  .maths .hero h1 {
+    font-size: clamp(22px, 6vw, 32px);
+  }
+}

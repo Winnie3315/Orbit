@@ -1,8 +1,11 @@
-const version = "orbita-6.0";
+const version = "orbita-7.0";
 const files = [
   "./",
   "manifest.webmanifest",
   "src/style.css",
+  "data/maths.json",
+  "data/math-topics.js",
+  "src/maths.js",
   "data/series.js",
   "data/papers.json",
   "src/planet.js",
